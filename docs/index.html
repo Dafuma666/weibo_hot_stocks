@@ -1,0 +1,42 @@
+import akshare as ak
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+# 获取微博热门股票数据
+def fetch_weibo_hot_stocks(hours=12):
+    period_map = {12: "CNHOUR12", 24: "CNHOUR24", 168: "CNDAY7"}
+    period = period_map.get(hours, "CNHOUR12")
+    df = ak.stock_js_weibo_report(time_period=period)
+    df['rate'] = pd.to_numeric(df['rate'], errors='coerce')
+    return df.dropna().sort_values('rate', ascending=False)[['name', 'rate']]
+
+
+# 绘制热度分布图
+def plot_hot_stocks(df):
+    # 设置中文字体
+    plt.rcParams['font.sans-serif'] = ['SimHei']
+    plt.rcParams['axes.unicode_minus'] = False
+
+    plt.figure(figsize=(12, 6))
+    # 绘制柱状图
+    plt.bar(df['name'], df['rate'], color=['#ff4d4d' if x > 0 else '#2ca02c' for x in df['rate']])
+    # 设置x轴标签旋转
+    plt.xticks(rotation=45, ha='right')
+    # 添加标题和标签
+    plt.title('微博股票热度分布')
+    plt.xlabel('股票名称')
+    plt.ylabel('热度指数')
+    # 显示网格线
+    plt.grid(axis='y', linestyle='--', alpha=0.7)
+    # 调整布局
+    plt.tight_layout()
+    # 显示图表
+    plt.show()
+
+
+# 主程序
+if __name__ == "__main__":
+    hot_stocks = fetch_weibo_hot_stocks(hours=12)
+    plot_hot_stocks(hot_stocks.head(20))  # 显示前10只股票
+    print(hot_stocks.head(20))
